@@ -10,6 +10,8 @@ jobs:
   terraform-and-security:
     name: "Architect Plan & Security Scan"
     runs-on: ubuntu-latest
+
+    
     
     # These secrets must be added to your GitHub Repo Settings
     env:
@@ -29,6 +31,14 @@ jobs:
 
       - name: Terraform Plan
         run: terraform plan
+        - name: Run Trivy vulnerability scanner
+        uses: aquasecurity/trivy-action@master
+        with:
+          scan-type: 'fs'
+          ignore-unfixed: true
+          format: 'table'
+          exit-code: '1' # This TELLS the pipeline to fail if a bug is found
+          severity: 'CRITICAL,HIGH'
 
       # This is the "Sec" in DevSecOps
       - name: Security Scan (Checkov)
